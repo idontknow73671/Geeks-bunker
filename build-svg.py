@@ -142,10 +142,18 @@ def build():
     svg = '''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"
      style="position:fixed;inset:0;width:100%;height:100%;background:#101318">
-  <title id="site-title">Geeks Bunker</title>
+  <title id="site-title">Study desk</title>
   <desc>Geeks Bunker. Open this SVG directly in a browser to use the interactive website.</desc>
   <foreignObject x="0" y="0" width="100%" height="100%">
     <div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%">
+      <div id="startup-cover" style="position:fixed;inset:0;z-index:10;box-sizing:border-box;padding:8vh 8vw;background:#f4f5f7;color:#202530;font:16px system-ui;overflow:auto">
+        <h1 style="font-size:32px;margin:0 0 12px">Study desk</h1>
+        <p>A moment to collect your thoughts.</p>
+        <label for="startup-notes">Quick notes</label>
+        <textarea id="startup-notes" placeholder="What are you working on today?" style="display:block;box-sizing:border-box;width:100%;max-width:700px;height:140px;margin:12px 0;padding:14px;border:1px solid #aab0ba;border-radius:6px;font:16px system-ui"></textarea>
+        <button id="startup-continue" style="padding:10px 16px;font:inherit;border:1px solid #aab0ba;border-radius:6px;background:white;color:#202530">Open Geeks Bunker</button>
+        <p style="font-size:13px;color:#58606d">Your dashboard opens automatically in a moment. Notes are temporary.</p>
+      </div>
       <iframe id="site" title="Geeks Bunker" style="display:block;width:100%;height:100%;border:0"
               allow="autoplay; fullscreen; clipboard-write; cross-origin-isolated" allowfullscreen="allowfullscreen"></iframe>
       <noscript>This website needs JavaScript enabled.</noscript>
@@ -155,6 +163,14 @@ def build():
 (() => {
 __GEEKFOX_ENGINE__
     const frame = document.getElementById('site');
+    let startupCoverActive=true;
+    function finishStartupCover(){
+        startupCoverActive=false;
+        document.getElementById('startup-cover')?.remove();
+        try{const child=frame.contentDocument;if(child?.title)document.getElementById('site-title').textContent=child.title;}catch{}
+    }
+    document.getElementById('startup-continue').addEventListener('click',finishStartupCover);
+    setTimeout(finishStartupCover,3000);
     const page = __PAYLOAD__;
     const baseURL = new URL(window.location.href);
     baseURL.hash = '';
@@ -169,6 +185,7 @@ __GEEKFOX_ENGINE__
         const child = frame.contentDocument;
         if (!child || !child.head) return;
         const syncTab = () => {
+            if(startupCoverActive)return;
             document.getElementById('site-title').textContent = child.title;
             const childIcon = child.getElementById('favicon-link');
             if (childIcon) icon.setAttribute('href', childIcon.href);
